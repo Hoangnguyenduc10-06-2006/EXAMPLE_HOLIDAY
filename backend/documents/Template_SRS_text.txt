@@ -1,0 +1,268 @@
+
+
+
+
+TÀI LI?U Ð?C T? NGHI?P V?
+Qu?n lý tài kho?n
+D? ÁN : XXX
+
+
+Ngu?i th?c hi?n : …………………………………………………………...
+Ngày ban hành   : …………………………………………………………...
+Mã tài li?u           : …………………………………………………………...
+Phiên b?n            : …………………………………………………………...
+
+
+
+Tr?ng thái tài li?u
+DRAFT
+
+Ngu?i vi?t
+
+
+Ngu?i review
+
+
+Ngu?i phê duy?t
+
+
+QA
+
+
+Phiên b?n
+0.1
+
+Ngày phát hành
+
+
+
+KI?M SOÁT TÀI LI?U
+	Thông tin ki?m soát
+
+Ngày
+Ngu?i l?p
+Ngu?i ki?m tra
+/ K?t qu?
+Ngu?i phê duy?t
+/ K?t qu?
+
+08/05/2020
+Ph?m Th? H?ng
+
+
+
+
+
+
+
+
+
+Thông tin l?ch s?
+Ngày
+Ngu?i th?c hi?n
+Phiên b?n
+N?i dung
+
+
+
+
+
+
+
+
+
+
+
+
+Tài li?u liên quan, tham kh?o
+Ngày
+Tên tài li?u
+Ngu?n
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+M?C L?C
+
+M?C L?C	4
+PH?N 1: GI?I THI?U	5
+1.1 M?C ÐÍCH TÀI LI?U	5
+1.2 PH?M VI TÀI LI?U	5
+1.3	T?NG QUAN ?NG D?NG	5
+1.4 THU?T NG? VI?T T?T	5
+PH?N 2: YÊU C?U T?NG TH?	6
+2.1 SO Ð? QUAN H? Ð?I TU?NG	6
+2.2 SO Ð? USE CASE	6
+2.3 SO Ð? LU?NG	6
+2.4. SO Ð? CHUY?N TR?NG THÁI	6
+2.5. PHÂN QUY?N	6
+2.5.1. PHÂN QUY?N CH?C NANG	6
+2.5.2. PHÂN QUY?N D? LI?U	6
+2.6. SITE MAP	6
+PH?N 3: CH?C NANG	7
+3.1. <TÊN CH?C NANG>	7
+3.1.1. Ð?C T? USE CASE	7
+3.1.2. SO Ð? LU?NG CHI TI?T	8
+3.1.3. GIAO DI?N	8
+3.1.4. MÔ T? CHI TI?T	8
+PH?N 4: CÁC COMPONENT, THÔNG BÁO, C?NH BÁO	9
+PH?N 5: LINK ISSUE	10
+
+
+PH?N 1: GI?I THI?U
+
+1.1 M?c dích tài li?u
+
+
+1.2 Ph?m vi tài li?u
+
+
+T?ng quan ?ng d?ng
+
+
+1.4 Thu?t ng? vi?t t?t
+STT
+T? vi?t t?t
+Di?n gi?i
+
+1
+OTA
+Online Travel Agency
+
+2
+PMS
+Property Managmement System
+
+3
+ID
+Mã 
+
+4
+UUID
+Universally Unique Indentifier 
+
+5
+OTA GW
+OTA Gateway
+
+6
+STT
+S? th? t?
+
+
+PH?N 2: YÊU C?U T?NG TH?
+2.1 So d? quan h? d?i tu?ng
+
+2.2 So d? Use Case
+
+2.3 So d? lu?ng
+
+2.4. So d? chuy?n tr?ng thái
+
+2.5. Phân quy?n
+2.5.1. Phân quy?n ch?c nang
+
+2.5.2. Phân quy?n d? li?u
+
+2.6. Site Map
+
+PH?N 3: CH?C NANG
+
+[Danh sách ch?c nang và d?c t? chi ti?t t?ng ch?c nang]
+
+Mã
+Tên ch?c nang
+Phân h?
+Tác nhân (Actor)
+
+1
+
+
+
+
+
+
+3.1. <Tên ch?c nang>
+3.1.1. Ð?c t? Use Case
+Use Case ID
+[Mã ch?c nang]
+
+Mô t?
+[Tóm g?n ng?n s? tuong tác du?c th? hi?n trong Use Case ]
+
+Tác nhân (Actor(s))
+[Nh?ng d?i tu?ng th?c hi?n s? tuong tác trong Use Case]
+
+S? uu tiên (Priority)
+[M?c d? uu tiên c?a Use Case so v?i các Use Case còn l?i trong d? án]
+
+Trigger
+[Ði?u ki?n kích ho?t Use Case x?y ra]
+
+Ði?u ki?n c?n
+(Pre - Condition)
+[Ði?u ki?n c?n d? Use Case th?c hi?n thành công]
+
+Ði?u ki?n sau
+(Post - Condition(s))
+[Nh?ng th? s? xu?t hi?n sau khi Use Case du?c th?c hi?n thành công]
+
+Lu?ng co b?n
+(Basic Flow)
+[Lu?ng tuong tác chính gi?a các Actor và h? th?ng d? Use Case th?c hi?n thành công]
+
+Lu?ng thay th?
+(Alternative Flow )
+[Lu?ng thuong tác thay th? gi?a các Actor và h? th?ng d? Use Case th?c hi?n thành công]
+
+Lu?ng ngo?i l? (Exception Flow)
+[Lu?ng thuong tác ngo?i l? gi?a các Actor và h? th?ng d? Use Case th?c hi?n th?t b?i]
+
+Ràng bu?c
+(Business Rules)
+[Các quy d?nh v? m?t nghi?p v? mà h? th?ng b?t bu?c ph?i làm theo]
+
+Yêu c?u phi ch?c nang
+(Non-Functional Requirement)
+[Các yêu c?u phi ch?c nang: b?o m?t, hi?u su?t,...]
+
+
+3.1.2. So d? lu?ng chi ti?t
+[So d? lu?ng chi ti?t c?a Use Case]
+
+3.1.3. Giao di?n
+[Giao diên th? hi?n trong Use Case]
+
+3.1.4. Mô t? chi ti?t
+[Mô t? chi ti?t các tru?ng thông tin trong Use Case]
+Tên ti?ng Vi?t
+Tên ti?ng Anh
+Lo?i
+B?t bu?c?
+Mô t?
+
+
+
+
+
+
+
+
+PH?N 4: CÁC COMPONENT, THÔNG BÁO, C?NH BÁO
+[Danh sách các m?u thông báo, c?nh báo, component]
+
+PH?N 5: LINK ISSUE 
+[Ðính kèm các mã yêu c?u trên h? th?ng jira]
+
+

@@ -1,0 +1,307 @@
+TÀI LI?U Ð?C T? YÊU C?U H? TH?NG
+Ð? TÀI: H? TH?NG SÀN GIAO D?CH VI?C LÀM VÀ TUY?N D?NG (JAVA WEB SERVICE CUNG C?P RESTful API)
+I. Introduction (Gi?i thi?u)
+1. Purpose (M?c dích)
+Tài li?u Ð?c t? Yêu c?u H? th?ng (SRS) này du?c biên so?n nh?m cung c?p m?t cái nhìn toàn di?n và chi ti?t nh?t v? d? án "H? th?ng Sàn Giao D?ch Vi?c Làm và Tuy?n D?ng". M?c dích c?a tài li?u là:
+Ð?i v?i sinh viên (Nhóm phát tri?n): Cung c?p "b?n v? k? thu?t" d?nh hu?ng rõ ràng v? các tính nang c?n l?p trình, các ràng bu?c k? thu?t b?t bu?c ph?i tuân th? (RESTful, AOP, Spring Security) d? tránh vi?c di l?c d? ho?c thi?u sót tính nang.
+Ð?i v?i gi?ng viên (Ngu?i dánh giá): Cung c?p b? khung tiêu chu?n d? d?i chi?u và ch?m di?m d?a trên thang di?m 100 (60 di?m cho ph?n qu?n tr? co b?n và 40 di?m cho ph?n m? r?ng nâng cao).
+2. Application Overview (T?ng quan h? th?ng)
+H? th?ng này du?c xây d?ng du?i d?ng ?ng d?ng Backend không tr?ng thái (Stateless Backend) cung c?p các RESTful API. Các ?ng d?ng phía Client (nhu Web ReactJS/VueJS ho?c Mobile App) s? tiêu th? (consume) các API này d? v?n hành nghi?p v? dang tin tuy?n d?ng, tìm ki?m vi?c làm và n?p h? so (CV).
+H? th?ng d?m b?o các tr? c?t chính:
+Qu?n lý ngu?i dùng & Phân quy?n: Xác th?c ch?t ch? qua Spring Security và JWT.
+Nghi?p v? c?t lõi: S? hóa quy trình dang tin tuy?n d?ng, qu?n lý danh sách ?ng viên n?p h? so, và theo dõi các vòng ph?ng v?n/dánh giá.
+Giám sát h? th?ng (Logging): ?ng d?ng k? thu?t AOP d? tách bi?t hoàn toàn code ghi nh?t ký h? th?ng ra kh?i code x? lý nghi?p v? chính, giúp mã ngu?n s?ch và d? b?o trì.
+3. Intended Audience and Reading Suggestions (Ð?i tu?ng và Hu?ng d?n d?c)
+Backend Developer (Sinh viên): C?n d?c k? toàn b? tài li?u, d?c bi?t chú ý ph?n Use Case Specification d? thi?t k? Database và xây d?ng các Endpoint (API) chính xác.
+Gi?ng viên/Ngu?i dánh giá: Có th? t?p trung vào ph?n Security Requirement và Integration d? dánh giá m?c d? hoàn thành các tiêu chí nâng cao c?a d? án.
+4. Abbreviations (Thu?t ng? và vi?t t?t)
+API (Application Programming Interface): Phuong th?c giao ti?p gi?a các ph?n m?m.
+RESTful API: Chu?n thi?t k? API s? d?ng các phuong th?c HTTP (GET, POST, PUT, DELETE) thao tác lên các Resource (Tài nguyên).
+JWT (JSON Web Token): Tiêu chu?n mã hóa chu?i an toàn dùng d? trao d?i thông tin ngu?i dùng (Token) gi?a Client và Server.
+AOP (Aspect-Oriented Programming): L?p trình hu?ng khía c?nh. K? thu?t giúp b?t các s? ki?n (intercept) d? x? lý logic ph? (nhu Logging) mà không can thi?p vào logic chính.
+DTO (Data Transfer Object): Ð?i tu?ng dùng d? dóng gói và truy?n t?i d? li?u gi?a Client và Server (giúp gi?u di c?u trúc Entity th?c s? c?a Database).
+5. References (Tài li?u tham kh?o)
+Tài li?u chu?n hóa REST API: REST API Design Rulebook.
+Tài li?u chính th?c c?a Spring Boot Framework (spring.io).
+Tài li?u ki?n trúc b?o m?t Spring Security & lu?ng xác th?c JWT (jwt.io).
+II. Functional Requirements
+Du?i dây là danh sách t?ng quát các ch?c nang h? th?ng c?n có (Mapping tr?c ti?p ra API và Test Case):
+Mã FR
+Tên Ch?c nang
+Phân quy?n
+
+FR-01
+Ðang nh?p h? th?ng (C?p phát JWT)
+Public
+
+FR-02
+Xoay vòng Token (Refresh Token)
+Authenticated/Public
+
+FR-03
+Ðang xu?t (Revoke Token)
+Authenticated
+
+FR-04
+Ðang ký tài kho?n ?ng viên / Nhà tuy?n d?ng
+Public
+
+FR-05
+Qu?n lý Ngu?i dùng & Duy?t tin dang (CRUD, Tìm ki?m)
+Admin
+
+FR-06
+Ðang tin tuy?n d?ng (Job Posting)
+Employer
+
+FR-07
+Tìm ki?m & N?p h? so ?ng tuy?n (Apply Job)
+Candidate
+
+FR-08
+C?p nh?t tr?ng thái h? so & Ph?n h?i k?t qu?
+Employer
+
+FR-09
+T?i lên H? so CV (Ð?nh d?ng PDF) / Portfolio
+Candidate
+
+FR-10
+Ð?i m?t kh?u / Quên m?t kh?u
+Authenticated/ Public
+
+III. Non-Functional Requirements
+Performance (Hi?u nang): 
+Th?i gian ph?n h?i API (API Response Time) trung bình ph?i < 2 giây.
+Gi?i h?n dung lu?ng t?i lên tài li?u/CV (Upload file max size) là 15MB/file.
+Security (B?o m?t): 
+M?t kh?u tuy?t d?i không luu Plain Text, ph?i mã hóa b?ng thu?t toán BCrypt v?i strength 10+.
+Chu?i JWT ph?i du?c ký (signed) b?ng m?t Secret Key m?nh (t?i thi?u 256-bit).
+Availability (Tính s?n sàng): API uptime m?c tiêu d?t 99%.
+Scalability (Kh? nang m? r?ng): ?ng d?ng ph?i thi?t k? theo chu?n Stateless (không luu Session/Cookie t?i Server) d? s?n sàng Scale Horizontal khi c?n.
+Maintainability (Kh? nang b?o trì): B?t bu?c chia tách rõ ràng các Layer: Controller ? Service ? Repository.
+Logging: B?t bu?c ghi log các Request/Response quan tr?ng và exception qua AOP.
+IV. High Level Requirements
+/
+1. Object Relationship Diagram (Mô hình quan h? d?i tu?ng)
+Mô hình này giúp sinh viên hình dung so b? v? các b?ng (Table/Entity) c?n t?o trong CSDL (Database) và m?i quan h? (1-N, N-N) gi?a chúng (Ví d?: M?t Công ty có nhi?u Tin tuy?n d?ng, M?t ?ng viên có nhi?u Lu?t n?p h? so).
+/
+2. Workflow Diagram (Lu?ng công vi?c chính)
+Mô t? lu?ng tuong tác gi?a Client và Server khi th?c hi?n m?t ch?c nang có b?o m?t (VD: N?p h? so ?ng tuy?n vi?c làm thành công).
+/
+3. State Transition Diagram (Bi?u d? vòng d?i tr?ng thái)
+Mô t? s? chuy?n d?i tr?ng thái c?a th?c th? Application (H? so ?ng tuy?n). Ði?u này r?t quan tr?ng d? sinh viên vi?t các API c?p nh?t tr?ng thái h?p lý (Ví d?: PENDING -> REVIEWING -> INTERVIEWING -> ACCEPTED ho?c REJECTED).
+/
+4. Use Case Diagram (Bi?u d? Use Case t?ng quan)
+Phân d?nh rõ ranh gi?i quy?n h?n c?a 3 Actor chính: Admin (Qu?n tr?), Employer (Nhà tuy?n d?ng), và Candidate (?ng viên).
+/
+V. Security Requirements
+B?o m?t là yêu c?u c?t lõi. Sinh viên ph?i thi?t l?p c?u hình Stateless Session (không luu Session trên Server) và s? d?ng co ch? b?o m?t ba t?ng Token nhu sau:
+1. Co ch? ho?t d?ng c?a Token (JWT)
+AccessToken: Token có tu?i th? ng?n (VD: 15-30 phút). Ðu?c g?i kèm trong Header c?a m?i HTTP Request d? h? th?ng nh?n di?n ngu?i dùng. Giúp h?n ch? r?i ro n?u token b? l?.
+RefreshToken: Token có tu?i th? dài (VD: 7 ngày - 30 ngày). Khi AccessToken h?t h?n, Client g?i RefreshToken d?n API /api/auth/refresh d? xin c?p l?i m?t AccessToken m?i mà ngu?i dùng không c?n ph?i gõ l?i Password.
+RevokedToken (Danh sách den - Blacklist): Khi ngu?i dùng ch? d?ng Ðang xu?t (Logout) ho?c tài kho?n b? Admin khóa, AccessToken hi?n t?i (dù còn h?n) ph?i du?c luu vào m?t b?ng TokenBlacklist trong Database. B? l?c (Filter) c?a Spring Security ph?i ki?m tra: N?u Token n?m trong Blacklist -> T? ch?i truy c?p ngay l?p t?c.
+2. Ma tr?n phân quy?n API (Authorization Matrix)
+RESTful API
+Phân Quy?n
+
+/api/v1/admin/**
+ADMIN
+
+/api/v1/employer/**
+EMPLOYER
+
+/api/v1/candidate/**
+CANDIDATE
+
+(Ngoài m?y du?ng d?n trên thì d?u có th? truy c?p du?c không c?n dang nh?p)
+
+VI. Use Case Specification
+Ph?n này d?c t? các lu?ng nghi?p v? c?t lõi c?a h? th?ng. Vì toàn b? d? án du?c tri?n khai trên n?n t?ng ki?n trúc Monolithic, các Use Case du?i dây s? giao ti?p n?i b? thông qua các Service Class, ngo?i tr? ph?n tích h?p nâng cao s? giao ti?p v?i các h? th?ng bên ngoài.
+1. Kh?i b?t bu?c: Qu?n tr? & N?n t?ng
+UC-01: Ðang nh?p & Kh?i t?o Token (JWT)
+Thu?c tính
+Chi ti?t
+
+Mã Use Case
+UC-01
+
+Tên Use Case
+Ðang nh?p h? th?ng & Kh?i t?o phiên Stateless
+
+Tác nhân
+Admin, Employer, Candidate
+
+Mô t?
+Ngu?i dùng cung c?p thông tin d?nh danh d? xác th?c. H? th?ng s? d?ng Spring Security d? ki?m tra và tr? v? chu?i JWT (AccessToken và RefreshToken) n?u h?p l?.
+
+Ði?u ki?n tiên quy?t
+Tài kho?n dã t?n t?i trong Database, m?t kh?u dã du?c bam (Bcrypt) và tr?ng thái tài kho?n dang ho?t d?ng (Active).
+
+Lu?ng chính
+1. Client g?i m?t HTTP POST request ch?a JSON (username, password) t?i endpoint /api/auth/login.
+2. AuthenticationManager c?a h? th?ng trích xu?t thông tin, d?i chi?u v?i co s? d? li?u và xác th?c m?t kh?u bam.
+3. Kh?i t?o chu?i JWT bao g?m thông tin ID ngu?i dùng và Role (Quy?n h?n).
+4. Tr? v? mã HTTP 200 OK cùng d?i tu?ng JSON ch?a AccessToken (h?n ng?n) và RefreshToken (h?n dài).
+
+Lu?ng ngo?i l?
+- Sai tài kho?n ho?c m?t kh?u: Ném ngo?i l? BadCredentialsException, Controller Advice tr? v? mã HTTP 401 Unauthorized.
+- Tài kho?n b? khóa (Inactive): Tr? v? mã HTTP 403 Forbidden.
+
+K?t qu? d?u ra
+Phiên làm vi?c không tr?ng thái (Stateless) du?c thi?t l?p. Client s? dính kèm AccessToken này vào Header d? g?i các API b?o m?t.
+
+
+UC-02: Qu?n tr? danh m?c Vi?c làm & Ngu?i dùng
+Thu?c tính
+Chi ti?t
+
+Mã Use Case
+UC-02
+
+Tên Use Case
+Qu?n lý thông tin Ngu?i dùng và Phê duy?t Tin tuy?n d?ng
+
+Tác nhân
+Admin
+
+Mô t?
+Th?c hi?n các thao tác Create, Read (có phân trang), Update, Delete/Deactivate. Trong quá trình x? lý và bi?n d?i d? li?u t?p h?p, b?t bu?c s? d?ng Data Stream Processing, tuy?t d?i không s? d?ng c?u trúc m?ng (Array) truy?n th?ng.
+
+Ði?u ki?n tiên quy?t
+G?i kèm AccessToken h?p l? mang Role ADMIN trong Header.
+
+Lu?ng chính
+1. Admin g?i các Request tuong ?ng (GET/POST/PUT) d?n /api/users ho?c /api/jobs.
+2. Spring Security Filter xác nh?n Role h?p l?.
+3. Controller g?i Service. Service thao tác v?i DB thông qua Spring Data JPA.
+4. Quá trình ánh x? (Mapping) t? danh sách Entity sang DTO d? tr? v? ph?i dùng Java Stream API (stream().map().collect()).
+5. Tr? v? mã HTTP 200 OK (l?y d? li?u/c?p nh?t thành công) ho?c 201 Created (T?o m?i).
+
+Lu?ng ngo?i l?
+- Ngu?i g?i API không ph?i ADMIN: Filter ch?n ngay l?p t?c, tr? v? HTTP 403 Forbidden.
+- D? li?u JSON g?i lên thi?u tru?ng b?t bu?c (Validation): Tr? v? HTTP 400 Bad Request.
+
+K?t qu? d?u ra
+D? li?u du?c thay d?i an toàn trong Database. Ph?n h?i tr? v? dúng chu?n JSON DTO, không l? c?u trúc Entity.
+
+
+UC-03: Ðang xu?t & Thu h?i Token
+Thu?c tính
+Chi ti?t
+
+Mã Use Case
+UC-03
+
+Tên Use Case
+Vô hi?u hóa AccessToken hi?n hành (Blacklisting)
+
+Tác nhân
+Admin, Employer, Candidate
+
+Mô t?
+Ðua AccessToken c?a phiên dang nh?p hi?n t?i vào danh sách den tru?c khi nó t? d?ng h?t h?n, d?m b?o token không th? b? k? gian tái s? d?ng sau khi ngu?i dùng dã ch? d?ng dang xu?t.
+
+Ði?u ki?n tiên quy?t
+Client dang s? h?u AccessToken còn hi?u l?c.
+
+Lu?ng chính
+1. Client g?i HTTP POST d?n /api/auth/logout, dính kèm Token trong Header.
+2. H? th?ng trích xu?t chu?i JWT, l?y th?i gian h?t h?n c?a nó.
+3. Luu chu?i JWT này vào b?ng TokenBlacklist trong Database.
+4. Tr? v? thông báo "Ðang xu?t thành công" v?i mã HTTP 200 OK.
+
+Lu?ng ngo?i l?
+- N?u Token g?i lên dã n?m trong Blacklist ho?c dã h?t h?n t? nhiên: B? l?c Spring Security s? báo l?i HTTP 401 Unauthorized ngay t? d?u.
+
+K?t qu? d?u ra
+Token b? tu?c quy?n. M?i Request ti?p theo s? d?ng Token này d?u s? b? h? th?ng t? ch?i.
+
+
+2. Kh?i nâng cao: Nghi?p v? & Tích h?p
+UC-04: N?p h? so ?ng tuy?n & Ghi nh?t ký t? d?ng (AOP)
+Thu?c tính
+Chi ti?t
+
+Mã Use Case
+UC-04
+
+Tên Use Case
+?ng tuy?n vi?c làm và Giám sát b?ng Aspect-Oriented Programming
+
+Tác nhân
+Candidate (?ng viên)
+
+Mô t?
+?ng viên ch?n tin tuy?n d?ng và n?p h? so (CV). Toàn b? hành vi n?p h? so này ph?i du?c h? th?ng ghi nh?n (log) m?t cách d?c l?p thông qua AOP, không vi?t code ghi log tr?c ti?p (hardcode) bên trong nghi?p v? chính.
+
+Ði?u ki?n tiên quy?t
+?ng viên dã xác th?c (Role: CANDIDATE) và tin tuy?n d?ng v?n còn h?n n?p h? so (OPEN).
+
+Lu?ng chính
+1. ?ng viên g?i JSON ch?a jobId, coverLetter, và cvUrl d?n /api/v1/candidate/applications b?ng l?nh POST.
+2. Service ki?m tra nghi?p v?, t?o b?n ghi Application v?i tr?ng thái PENDING và luu vào DB.
+3. Ngay sau khi Service tr? k?t qu? thành công, hàm ch?n c?a AOP (chú thích @AfterReturning) t? d?ng du?c kích ho?t.
+4. Aspect class trích xu?t thông tin và ghi dòng log h? th?ng (VD: [INFO] Candidate ID: X applied for Job ID: Y).
+5. Controller tr? v? mã HTTP 201 Created cho Client.
+
+Lu?ng ngo?i l?
+- Tin tuy?n d?ng dã dóng ho?c ?ng viên dã n?p h? so tru?c dó: Quang ngo?i l? ConflictException, tr? v? HTTP 409 Conflict (AOP log l?i n?u có c?u hình @AfterThrowing).
+
+K?t qu? d?u ra
+H? so du?c g?i thành công. Nh?t ký h? th?ng du?c ghi nh?n minh b?ch mà v?n d?m b?o mã ngu?n t?ng Service s?ch s? (Clean Code).
+
+UC-05: T?i lên CV & Tích h?p d?ch v? luu tr? dám mây (Cloudinary / AWS S3)
+Thu?c tính
+Chi ti?t
+
+Mã Use Case
+UC-05
+
+Tên Use Case
+T?i lên file CV (PDF) và dính kèm liên k?t luu tr? dám mây
+
+Tác nhân
+Candidate (?ng viên)
+
+Mô t?
+?ng viên c?p nh?t thông tin cá nhân b?ng cách t?i lên t?p tin d?nh d?ng MultipartFile (PDF). H? th?ng s? d?y tr?c ti?p các t?p này lên d?ch v? luu tr? dám mây (Cloudinary ho?c AWS S3) thông qua thu vi?n Official SDK c?a nhà cung c?p, sau dó luu l?i du?ng d?n URL tinh vào co s? d? li?u h? th?ng.
+
+Ði?u ki?n tiên quy?t
+?ng viên dã du?c xác th?c qua Spring Security, s? h?u AccessToken h?p l? v?i vai trò CANDIDATE và h? th?ng dã c?u hình s?n các thông s? môi tru?ng k?t n?i dám mây.
+
+Lu?ng chính
+1. ?ng viên g?i m?t HTTP POST Request v?i d?nh d?ng d? li?u multipart/form-data ch?a t?p tin v?t lý d?n endpoint quy d?nh (Ví d?: /api/v1/candidate/cv/upload).
+2. B? l?c Spring Security ki?m tra tính h?p l? c?a Token và phân quy?n truy c?p.
+3. Controller ti?p nh?n tham s? MultipartFile, th?c hi?n ki?m tra so b? và chuy?n ti?p d? li?u xu?ng t?ng Service.
+4. T?ng Service kh?i t?o d?i tu?ng k?t n?i và g?i hàm upload tr?c ti?p c?a thu vi?n dám mây (Ví d?: cloudinary.uploader().upload() ho?c amazonS3.putObject()).
+5. N?n t?ng dám mây x? lý luu tr? thành công và ph?n h?i v? m?t chu?i URL an toàn (Secure URL).
+6. Service s? d?ng URL này d? thi?t l?p giá tr? cho tru?ng cvUrl c?a th?c th? User và luu xu?ng co s? d? li?u.
+7. H? th?ng tr? v? mã tr?ng thái HTTP 200 OK kèm theo d?i tu?ng DTO ch?a thông tin h? so v?a t?i lên.
+
+Lu?ng ngo?i l?
+- T?p tin không dúng d?nh d?ng (không ph?i PDF) ho?c vu?t quá dung lu?ng: H? th?ng t? ch?i x? lý, tr? v? mã HTTP 400 Bad Request kèm thông báo l?i chi ti?t.
+- L?i k?t n?i dám mây: Thu vi?n SDK ném ra ngo?i l?, b? x? lý l?i toàn c?c @RestControllerAdvice s? b?t l?i và tr? v? mã HTTP 503 Service Unavailable d? b?o v? mã ngu?n.
+
+K?t qu? d?u ra
+T?p CV du?c luu tr? an toàn trên môi tru?ng dám mây. Co s? d? li?u c?a h? th?ng luu gi? liên k?t tinh d?ng chu?i d? ?ng viên s? d?ng n?p vào các tin tuy?n d?ng khác nhau.
+
+VII. Technical Conventions & Rules
+1. API Naming & Versioning Convention
+Versioning: T?t c? API ph?i có ti?n t? version, b?t d?u b?ng /api/v1/
+Resource Naming: S? d?ng danh t? s? nhi?u (Plural nouns). Ví d?: /api/v1/users, /api/v1/jobs, /api/v1/applications
+2. HTTP Status Code Standard
+200 OK: Truy v?n/C?p nh?t thành công
+201 Created: T?o m?i thành công (Ðang ký tài kho?n, Ðang tin tuy?n d?ng, N?p h? so)
+204 No Content: Xóa thành công
+400 Bad Request: L?i Validation d? li?u d?u vào
+401 Unauthorized: L?i sai/thi?u Token
+403 Forbidden: Không d? quy?n (VD: ?ng viên g?i API dang tin tuy?n d?ng)
+409 Conflict: Xung d?t d? li?u (VD: Ðã n?p CV r?i, Email dã t?n t?i)
+500 Internal Server Error: L?i h? th?ng
+3. Standard Response Format
+M?u thành công:
+/
+M?u báo l?i (Error Handling):
+/
+
