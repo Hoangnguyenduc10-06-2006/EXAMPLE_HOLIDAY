@@ -163,6 +163,38 @@ public class JobPostingServiceImpl implements JobPostingService {
         }
 
         @Override
+        public JobResponse reopenMyJob(Long id) {
+
+                CustomUserDetails userDetails = (CustomUserDetails) SecurityContextHolder
+                                .getContext()
+                                .getAuthentication()
+                                .getPrincipal();
+
+                Users employer = userRepository.findByUsername(userDetails.getUsername())
+                                .orElseThrow(() -> new NotFoundUser("Không tìm thấy employer"));
+
+                JobPosting job = jobPostingRepository.findById(id)
+                                .orElseThrow(() -> new NotFoundJob("Không tìm thấy tin tuyển dụng"));
+
+                if (!job.getEmployer().getId().equals(employer.getId())) {
+                        throw new ForbiddenException("Bạn không có quyền mở lại tin này");
+                }
+
+                job.setStatus(JobStatusEnum.PENDING_APPROVAL);
+
+                JobPosting savedJob = jobPostingRepository.save(job);
+
+                return JobResponse.builder()
+                                .id(savedJob.getId())
+                                .title(savedJob.getTitle())
+                                .description(savedJob.getDescription())
+                                .salaryRange(savedJob.getSalaryRange())
+                                .status(savedJob.getStatus())
+                                .employerUsername(savedJob.getEmployer().getUsername())
+                                .build();
+        }
+
+        @Override
         public List<JobResponse> getJobsForCandidate() {
                 return jobPostingRepository.findAll()
                                 .stream()

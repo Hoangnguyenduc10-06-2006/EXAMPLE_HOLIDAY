@@ -13,4 +13,6 @@ public interface ApplicationRepository extends JpaRepository<Application, Long> 
     boolean existsByCandidateAndJobPosting(Users candidate, JobPosting jobPosting);
 
     List<Application> findByJobPostingEmployer(Users employer);
+
+    List<Application> findByCandidate(Users candidate);
 }

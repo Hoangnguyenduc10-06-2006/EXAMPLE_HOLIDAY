@@ -53,4 +53,14 @@ public class CandidateController {
                                 null,
                                 HttpStatus.CREATED), HttpStatus.CREATED);
         }
+
+        @GetMapping("/applications")
+        public ResponseEntity<ApiDataResponse<List<ApplicationResponse>>> getApplicationsForCandidate() {
+                return ResponseEntity.ok(new ApiDataResponse<>(
+                                true,
+                                "Lấy danh sách hồ sơ đã ứng tuyển thành công",
+                                applicationService.getApplicationsForCandidate(),
+                                null,
+                                HttpStatus.OK));
+        }
 }

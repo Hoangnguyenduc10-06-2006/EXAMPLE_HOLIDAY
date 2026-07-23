@@ -2,11 +2,14 @@ import React, { useState, useEffect } from 'react';
 import axiosClient from '../../api/axiosClient';
 import { toast } from 'react-toastify';
 import {
+  UserX,
+  UserCheck,
   Search,
-  Lock,
-  Unlock,
   ChevronLeft,
   ChevronRight,
+  ShieldCheck,
+  Building2,
+  User as UserIcon,
 } from 'lucide-react';
 import Card from '../../components/ui/Card';
 import Badge from '../../components/ui/Badge';
@@ -14,12 +17,13 @@ import Button from '../../components/ui/Button';
 import Input from '../../components/ui/Input';
 import Skeleton from '../../components/ui/Skeleton';
 import EmptyState from '../../components/ui/EmptyState';
+import ConfirmModal from '../../components/ui/ConfirmModal';
 
 interface UserItem {
   id: number;
   username: string;
   email: string;
-  role: string;
+  role: string; // 'ROLE_ADMIN' | 'ROLE_EMPLOYER' | 'ROLE_CANDIDATE'
   active: boolean;
 }
 
@@ -27,11 +31,19 @@ const UserManagement: React.FC = () => {
   const [users, setUsers] = useState<UserItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [keyword, setKeyword] = useState('');
-
-  // Pagination state (Spring is 0-indexed)
   const [page, setPage] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
-  const pageSize = 8;
+  const pageSize = 10;
+
+  // Confirm Modal state
+  const [actionLoading, setActionLoading] = useState(false);
+  const [confirmModal, setConfirmModal] = useState<{
+    isOpen: boolean;
+    user: UserItem | null;
+  }>({
+    isOpen: false,
+    user: null,
+  });
 
   useEffect(() => {
     fetchUsers();
@@ -67,24 +79,61 @@ const UserManagement: React.FC = () => {
     }
   };
 
-  const handleToggleActive = async (userId: number, currentStatus: boolean) => {
+  const promptToggleActive = (user: UserItem) => {
+    setConfirmModal({
+      isOpen: true,
+      user,
+    });
+  };
+
+  const handleConfirmToggleActive = async () => {
+    if (!confirmModal.user) return;
+    const targetUser = confirmModal.user;
+    const newStatus = !targetUser.active;
+
+    setActionLoading(true);
     try {
-      const newStatus = !currentStatus;
-      await axiosClient.patch(`/v1/admin/users/${userId}/active`, null, {
+      await axiosClient.patch(`/v1/admin/users/${targetUser.id}/active`, null, {
         params: { active: newStatus },
       });
 
       toast.success(newStatus ? 'Đã mở khóa tài khoản thành công' : 'Đã khóa tài khoản thành công');
-      setUsers(users.map((u) => (u.id === userId ? { ...u, active: newStatus } : u)));
+      setUsers(users.map((u) => (u.id === targetUser.id ? { ...u, active: newStatus } : u)));
     } catch (error: any) {
       console.error(error);
       toast.error('Cập nhật trạng thái người dùng thất bại');
+    } finally {
+      setActionLoading(false);
+      setConfirmModal({ isOpen: false, user: null });
     }
   };
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setKeyword(e.target.value);
-    setPage(0); // Reset to first page on search
+    setPage(0);
+  };
+
+  const getRoleBadge = (role: string) => {
+    switch (role) {
+      case 'ROLE_ADMIN':
+        return (
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-50 border border-indigo-200 text-indigo-700">
+            <ShieldCheck className="w-3.5 h-3.5 text-indigo-600" /> Admin
+          </span>
+        );
+      case 'ROLE_EMPLOYER':
+        return (
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-50 border border-purple-200 text-purple-700">
+            <Building2 className="w-3.5 h-3.5 text-purple-600" /> Nhà tuyển dụng
+          </span>
+        );
+      default:
+        return (
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 border border-slate-200 text-slate-700">
+            <UserIcon className="w-3.5 h-3.5 text-slate-500" /> Ứng viên
+          </span>
+        );
+    }
   };
 
   return (
@@ -109,57 +158,55 @@ const UserManagement: React.FC = () => {
       <Card className="overflow-hidden">
         {loading ? (
           <div className="p-6">
-            <Skeleton variant="text" count={6} />
+            <Skeleton variant="text" count={5} />
           </div>
         ) : users.length === 0 ? (
           <EmptyState
             icon="search"
             title="Không tìm thấy người dùng nào"
-            description="Hãy thử thay đổi từ khóa tìm kiếm hoặc kiểm tra lại tên đăng nhập."
+            description="Hiện tại không có tài khoản người dùng nào phù hợp với từ khóa tìm kiếm."
           />
         ) : (
           <div className="overflow-x-auto">
             <table className="enterprise-table">
               <thead>
                 <tr>
-                  <th className="px-6 py-4">ID</th>
-                  <th className="px-6 py-4">Tên người dùng</th>
-                  <th className="px-6 py-4">Email</th>
-                  <th className="px-6 py-4">Vai trò</th>
-                  <th className="px-6 py-4">Trạng thái</th>
-                  <th className="px-6 py-4 text-right">Thao tác</th>
+                  <th>Tên người dùng</th>
+                  <th>Địa chỉ Email</th>
+                  <th>Vai trò</th>
+                  <th className="text-center">Trạng thái</th>
+                  <th className="text-right">Hành động</th>
                 </tr>
               </thead>
               <tbody>
-                {users.map((userItem) => (
-                  <tr key={userItem.id}>
-                    <td className="px-6 py-4 font-mono text-xs text-slate-400">#{userItem.id}</td>
-                    <td className="px-6 py-4 text-slate-900 font-bold">{userItem.username}</td>
-                    <td className="px-6 py-4 text-slate-600 font-medium">{userItem.email}</td>
-                    <td className="px-6 py-4">
-                      <Badge status={userItem.role} size="sm" />
+                {users.map((u) => (
+                  <tr key={u.id}>
+                    <td>
+                      <div className="font-bold text-slate-900">{u.username}</div>
+                      <div className="text-[10px] text-slate-400 font-mono">User ID: #{u.id}</div>
                     </td>
-                    <td className="px-6 py-4">
-                      <span className={`inline-flex items-center gap-1.5 text-xs font-bold ${
-                        userItem.active ? 'text-emerald-600' : 'text-rose-600'
-                      }`}>
-                        <span className={`w-1.5 h-1.5 rounded-full ${
-                          userItem.active ? 'bg-emerald-500 animate-pulse' : 'bg-rose-500'
-                        }`} />
-                        <span>{userItem.active ? 'Đang hoạt động' : 'Đã bị khóa'}</span>
-                      </span>
+                    <td className="text-slate-600 font-mono text-xs">{u.email}</td>
+                    <td>{getRoleBadge(u.role)}</td>
+                    <td className="text-center">
+                      <Badge variant={u.active ? 'success' : 'danger'} size="sm">
+                        {u.active ? 'Đang hoạt động' : 'Đã bị khóa'}
+                      </Badge>
                     </td>
-                    <td className="px-6 py-4 text-right">
-                      {userItem.role === 'ROLE_ADMIN' ? (
-                        <span className="text-xs text-slate-400 italic">Tài khoản Admin</span>
-                      ) : (
+                    <td className="text-right">
+                      {u.role !== 'ROLE_ADMIN' && (
                         <Button
                           size="sm"
-                          variant={userItem.active ? 'danger' : 'success'}
-                          onClick={() => handleToggleActive(userItem.id, userItem.active)}
-                          leftIcon={userItem.active ? <Lock className="w-3.5 h-3.5" /> : <Unlock className="w-3.5 h-3.5" />}
+                          variant={u.active ? 'danger' : 'secondary'}
+                          onClick={() => promptToggleActive(u)}
+                          leftIcon={
+                            u.active ? (
+                              <UserX className="w-3.5 h-3.5" />
+                            ) : (
+                              <UserCheck className="w-3.5 h-3.5 text-emerald-600" />
+                            )
+                          }
                         >
-                          {userItem.active ? 'Khóa tài khoản' : 'Mở khóa'}
+                          {u.active ? 'Khóa tài khoản' : 'Mở khóa'}
                         </Button>
                       )}
                     </td>
@@ -199,6 +246,24 @@ const UserManagement: React.FC = () => {
           </div>
         </div>
       )}
+
+      {/* Confirm Modal */}
+      <ConfirmModal
+        isOpen={confirmModal.isOpen}
+        onClose={() => setConfirmModal({ isOpen: false, user: null })}
+        onConfirm={handleConfirmToggleActive}
+        title={confirmModal.user?.active ? 'Khóa tài khoản người dùng' : 'Mở khóa tài khoản'}
+        message={
+          confirmModal.user?.active
+            ? `Bạn có chắc chắn muốn khóa tài khoản "${confirmModal.user?.username}"? Người dùng này sẽ tạm thời không thể đăng nhập vào hệ thống.`
+            : `Bạn có chắc chắn muốn mở khóa cho tài khoản "${confirmModal.user?.username}"?`
+        }
+        confirmLabel={confirmModal.user?.active ? 'Khóa ngay' : 'Mở khóa'}
+        cancelLabel="Hủy bỏ"
+        variant={confirmModal.user?.active ? 'danger' : 'primary'}
+        iconType="warning"
+        isLoading={actionLoading}
+      />
     </div>
   );
 };

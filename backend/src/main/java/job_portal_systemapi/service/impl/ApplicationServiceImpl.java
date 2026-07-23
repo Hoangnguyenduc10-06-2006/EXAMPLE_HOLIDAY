@@ -99,6 +99,32 @@ public class ApplicationServiceImpl implements ApplicationService {
         }
 
         @Override
+        public List<ApplicationResponse> getApplicationsForCandidate() {
+
+                CustomUserDetails userDetails = (CustomUserDetails) SecurityContextHolder
+                                .getContext()
+                                .getAuthentication()
+                                .getPrincipal();
+
+                Users candidate = userRepository.findByUsername(userDetails.getUsername())
+                                .orElseThrow(() -> new NotFoundUser("Không tìm thấy candidate"));
+
+                return applicationRepository.findByCandidate(candidate)
+                                .stream()
+                                .map(app -> ApplicationResponse.builder()
+                                                .id(app.getId())
+                                                .jobId(app.getJobPosting().getId())
+                                                .jobTitle(app.getJobPosting().getTitle())
+                                                .candidateUsername(candidate.getUsername())
+                                                .coverLetter(app.getCoverLetter())
+                                                .cvUrl(app.getCvUrl())
+                                                .status(app.getStatus())
+                                                .appliedAt(app.getAppliedAt())
+                                                .build())
+                                .toList();
+        }
+
+        @Override
         public ApplicationResponse updateApplicationStatus(Long id, UpdateApplicationStatusRequest request) {
 
                 CustomUserDetails userDetails = (CustomUserDetails) SecurityContextHolder

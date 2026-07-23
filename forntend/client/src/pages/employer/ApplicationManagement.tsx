@@ -6,12 +6,15 @@ import {
   ExternalLink,
   Calendar,
   Inbox,
+  Eye,
+  X,
 } from 'lucide-react';
 import Card from '../../components/ui/Card';
 import Badge from '../../components/ui/Badge';
 import Button from '../../components/ui/Button';
 import { Select } from '../../components/ui/Input';
 import Skeleton from '../../components/ui/Skeleton';
+import { formatCvUrl, isImageCv, getCvFileType } from '../../utils/cvUtils';
 
 interface Application {
   id: number;
@@ -33,6 +36,9 @@ const ApplicationManagement: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [selectedApp, setSelectedApp] = useState<Application | null>(null);
   const [statusUpdating, setStatusUpdating] = useState(false);
+
+  // Modal CV Preview state
+  const [isPreviewModalOpen, setIsPreviewModalOpen] = useState(false);
 
   useEffect(() => {
     fetchApplications();
@@ -88,7 +94,7 @@ const ApplicationManagement: React.FC = () => {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Quản lý Hồ sơ Ứng tuyển</h1>
-        <p className="text-xs text-slate-600 font-medium">Duyệt ứng viên nộp đơn, xem CV PDF và cập nhật kết quả phỏng vấn.</p>
+        <p className="text-xs text-slate-600 font-medium">Duyệt ứng viên nộp đơn, xem trực tiếp CV (PDF / PNG / JPG) và cập nhật kết quả phỏng vấn.</p>
       </div>
 
       {/* Tabs Filter */}
@@ -214,25 +220,42 @@ const ApplicationManagement: React.FC = () => {
                 <h4 className="text-xs text-slate-700 uppercase tracking-wider font-bold">Tài liệu hồ sơ CV</h4>
                 <div className="flex items-center justify-between p-4 bg-slate-50 border border-slate-200 rounded-2xl">
                   <div className="flex items-center space-x-3">
-                    <div className="w-10 h-10 bg-rose-100 text-rose-700 border border-rose-200 rounded-xl flex items-center justify-center font-bold text-xs">
-                      PDF
+                    <div className={`w-10 h-10 border rounded-xl flex items-center justify-center font-bold text-xs ${
+                      isImageCv(selectedApp.cvUrl)
+                        ? 'bg-indigo-100 text-indigo-700 border-indigo-200'
+                        : 'bg-rose-100 text-rose-700 border-rose-200'
+                    }`}>
+                      {getCvFileType(selectedApp.cvUrl)}
                     </div>
                     <div>
-                      <p className="text-xs font-bold text-slate-900">File Hồ sơ CV (PDF)</p>
-                      <p className="text-[10px] text-slate-500">Xem trực tiếp trong trình duyệt</p>
+                      <p className="text-xs font-bold text-slate-900">
+                        File Hồ sơ CV ({getCvFileType(selectedApp.cvUrl)})
+                      </p>
+                      <p className="text-[10px] text-slate-500">Xem trực tiếp trên hệ thống hoặc tải về</p>
                     </div>
                   </div>
 
                   {selectedApp.cvUrl ? (
-                    <a
-                      href={selectedApp.cvUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <Button size="sm" variant="primary" rightIcon={<ExternalLink className="w-3.5 h-3.5" />}>
-                        Mở CV tab mới
+                    <div className="flex items-center space-x-2">
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        onClick={() => setIsPreviewModalOpen(true)}
+                        leftIcon={<Eye className="w-3.5 h-3.5 text-indigo-600" />}
+                      >
+                        Xem CV trực tiếp
                       </Button>
-                    </a>
+
+                      <a
+                        href={formatCvUrl(selectedApp.cvUrl)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <Button size="sm" variant="primary" rightIcon={<ExternalLink className="w-3.5 h-3.5" />}>
+                          Mở tab mới
+                        </Button>
+                      </a>
+                    </div>
                   ) : (
                     <span className="text-xs text-slate-400 italic">Không có file CV</span>
                   )}
@@ -247,6 +270,56 @@ const ApplicationManagement: React.FC = () => {
           )}
         </div>
       </div>
+
+      {/* CV Preview Modal */}
+      {isPreviewModalOpen && selectedApp?.cvUrl && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+          <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+            <div className="p-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+              <div className="flex items-center space-x-3">
+                <span className={`px-2.5 py-1 rounded-lg text-xs font-bold ${
+                  isImageCv(selectedApp.cvUrl) ? 'bg-indigo-100 text-indigo-700' : 'bg-rose-100 text-rose-700'
+                }`}>
+                  {getCvFileType(selectedApp.cvUrl)}
+                </span>
+                <h3 className="text-sm font-bold text-slate-900">
+                  Hồ sơ CV của ứng viên {selectedApp.candidateUsername}
+                </h3>
+              </div>
+
+              <div className="flex items-center space-x-2">
+                <a
+                  href={formatCvUrl(selectedApp.cvUrl)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-xs font-bold text-indigo-600 hover:text-indigo-700 flex items-center gap-1 bg-white px-3 py-1.5 rounded-xl border border-slate-200"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" /> Mở tab ngoài
+                </a>
+                <button
+                  onClick={() => setIsPreviewModalOpen(false)}
+                  className="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200 transition-colors"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+            </div>
+
+            <div className="p-4 flex-1 overflow-auto flex items-center justify-center bg-slate-100/50 min-h-[450px]">
+              <img
+                src={formatCvUrl(selectedApp.cvUrl)}
+                alt="Candidate CV Preview"
+                className="max-w-full max-h-[75vh] object-contain rounded-2xl border border-slate-200 shadow-md bg-white p-2"
+                onError={(e) => {
+                  // Fallback to iframe if img load fails
+                  const target = e.currentTarget;
+                  target.style.display = 'none';
+                }}
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import axiosClient from '../../api/axiosClient';
-import { toast } from 'react-toastify';
 import { useNavigate } from 'react-router-dom';
 import {
   Users,
@@ -70,64 +69,71 @@ const AdminDashboard: React.FC = () => {
 
   const fetchDashboardData = async () => {
     setLoading(true);
+    let usersList: UserItem[] = [];
+    let jobsList: JobItem[] = [];
+    let rawUsersData: any = null;
+    let rawJobsData: any = null;
+
+    // Fetch users safely
     try {
-      // Fetch users
       const usersRes = await axiosClient.get('/v1/admin/users', {
         params: { page: 0, size: 200, sort: 'id,desc' },
       });
-      const rawUsersData = usersRes.data?.data;
-      const usersList: UserItem[] = Array.isArray(rawUsersData)
+      rawUsersData = usersRes.data?.data;
+      usersList = Array.isArray(rawUsersData)
         ? rawUsersData
         : (rawUsersData?.content || []);
       setUsers(usersList);
+    } catch (err) {
+      console.warn('Could not fetch admin users:', err);
+    }
 
-      // Fetch jobs
+    // Fetch jobs safely
+    try {
       const jobsRes = await axiosClient.get('/v1/admin', {
         params: { page: 0, size: 200, sort: 'id,desc' },
       });
-      const rawJobsData = jobsRes.data?.data;
-      const jobsList: JobItem[] = Array.isArray(rawJobsData)
+      rawJobsData = jobsRes.data?.data;
+      jobsList = Array.isArray(rawJobsData)
         ? rawJobsData
         : (rawJobsData?.content || []);
-
-      // Compute statistics
-      const totalUsers = (rawUsersData && typeof rawUsersData === 'object' && !Array.isArray(rawUsersData) && rawUsersData.totalElements !== undefined)
-        ? rawUsersData.totalElements
-        : usersList.length;
-      const activeUsers = usersList.filter((u: UserItem) => u.active).length;
-      const blockedUsers = usersList.filter((u: UserItem) => !u.active).length;
-
-      const candidates = usersList.filter((u: UserItem) => u.role === 'ROLE_CANDIDATE').length;
-      const employers = usersList.filter((u: UserItem) => u.role === 'ROLE_EMPLOYER').length;
-      const admins = usersList.filter((u: UserItem) => u.role === 'ROLE_ADMIN').length;
-
-      const totalJobs = (rawJobsData && typeof rawJobsData === 'object' && !Array.isArray(rawJobsData) && rawJobsData.totalElements !== undefined)
-        ? rawJobsData.totalElements
-        : jobsList.length;
-      const approvedJobs = jobsList.filter((j: JobItem) => j.status === 'APPROVED').length;
-      const pendingJobs = jobsList.filter((j: JobItem) => j.status === 'PENDING_APPROVAL').length;
-      const rejectedJobs = jobsList.filter((j: JobItem) => j.status === 'REJECTED').length;
-      const closedJobs = jobsList.filter((j: JobItem) => j.status === 'CLOSED').length;
-
-      setStats({
-        totalUsers,
-        activeUsers,
-        blockedUsers,
-        candidates,
-        employers,
-        admins,
-        totalJobs,
-        approvedJobs,
-        pendingJobs,
-        rejectedJobs,
-        closedJobs,
-      });
-    } catch (error) {
-      console.error('Error fetching dashboard data:', error);
-      toast.error('Lỗi khi tải dữ liệu thống kê');
-    } finally {
-      setLoading(false);
+    } catch (err) {
+      console.warn('Could not fetch admin jobs:', err);
     }
+
+    // Compute statistics safely
+    const totalUsers = (rawUsersData && typeof rawUsersData === 'object' && !Array.isArray(rawUsersData) && rawUsersData.totalElements !== undefined)
+      ? rawUsersData.totalElements
+      : usersList.length;
+    const activeUsers = usersList.filter((u: UserItem) => u.active).length;
+    const blockedUsers = usersList.filter((u: UserItem) => !u.active).length;
+
+    const candidates = usersList.filter((u: UserItem) => u.role === 'ROLE_CANDIDATE').length;
+    const employers = usersList.filter((u: UserItem) => u.role === 'ROLE_EMPLOYER').length;
+    const admins = usersList.filter((u: UserItem) => u.role === 'ROLE_ADMIN').length;
+
+    const totalJobs = (rawJobsData && typeof rawJobsData === 'object' && !Array.isArray(rawJobsData) && rawJobsData.totalElements !== undefined)
+      ? rawJobsData.totalElements
+      : jobsList.length;
+    const approvedJobs = jobsList.filter((j: JobItem) => j.status === 'APPROVED').length;
+    const pendingJobs = jobsList.filter((j: JobItem) => j.status === 'PENDING_APPROVAL').length;
+    const rejectedJobs = jobsList.filter((j: JobItem) => j.status === 'REJECTED').length;
+    const closedJobs = jobsList.filter((j: JobItem) => j.status === 'CLOSED').length;
+
+    setStats({
+      totalUsers,
+      activeUsers,
+      blockedUsers,
+      candidates,
+      employers,
+      admins,
+      totalJobs,
+      approvedJobs,
+      pendingJobs,
+      rejectedJobs,
+      closedJobs,
+    });
+    setLoading(false);
   };
 
   // Current Date string

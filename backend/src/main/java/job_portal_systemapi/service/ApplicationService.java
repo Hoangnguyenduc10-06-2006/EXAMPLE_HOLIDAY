@@ -12,5 +12,7 @@ public interface ApplicationService {
 
     List<ApplicationResponse> getApplicationsForEmployer();
 
+    List<ApplicationResponse> getApplicationsForCandidate();
+
     ApplicationResponse updateApplicationStatus(Long id, UpdateApplicationStatusRequest request);
 }

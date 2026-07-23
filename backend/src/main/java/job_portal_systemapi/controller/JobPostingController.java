@@ -84,4 +84,19 @@ public class JobPostingController {
                 )
         );
     }
+
+    @PutMapping("/{id}/reopen")
+    public ResponseEntity<ApiDataResponse<JobResponse>> reopenMyJob(
+            @PathVariable Long id
+    ) {
+        return ResponseEntity.ok(
+                new ApiDataResponse<>(
+                        true,
+                        "Mở lại tin tuyển dụng thành công",
+                        jobPostingService.reopenMyJob(id),
+                        null,
+                        HttpStatus.OK
+                )
+        );
+    }
 }

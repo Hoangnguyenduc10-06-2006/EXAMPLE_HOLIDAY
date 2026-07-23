@@ -19,6 +19,8 @@ public interface JobPostingService {
 
     void deleteMyJob(Long id);
 
+    JobResponse reopenMyJob(Long id);
+
     // bên candidate
     List<JobResponse> getJobsForCandidate();
 

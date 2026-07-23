@@ -6,6 +6,7 @@ import {
   Pencil,
   Archive,
   X,
+  RotateCcw,
 } from 'lucide-react';
 import Card, { CardContent } from '../../components/ui/Card';
 import Badge from '../../components/ui/Badge';
@@ -13,6 +14,7 @@ import Button from '../../components/ui/Button';
 import Input, { Textarea } from '../../components/ui/Input';
 import Skeleton from '../../components/ui/Skeleton';
 import EmptyState from '../../components/ui/EmptyState';
+import ConfirmModal from '../../components/ui/ConfirmModal';
 
 interface Job {
   id: number;
@@ -37,6 +39,22 @@ const JobManagement: React.FC = () => {
   const [salaryRange, setSalaryRange] = useState('');
   const [submitLoading, setSubmitLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
+
+  // Confirmation Modal state
+  const [actionLoading, setActionLoading] = useState(false);
+  const [confirmModal, setConfirmModal] = useState<{
+    isOpen: boolean;
+    jobId: number | null;
+    action: 'close' | 'reopen' | null;
+    title: string;
+    message: string;
+  }>({
+    isOpen: false,
+    jobId: null,
+    action: null,
+    title: '',
+    message: '',
+  });
 
   useEffect(() => {
     fetchJobs();
@@ -133,18 +151,50 @@ const JobManagement: React.FC = () => {
     }
   };
 
-  const handleCloseJob = async (id: number) => {
-    if (!window.confirm('Bạn có chắc chắn muốn đóng tin tuyển dụng này? (Bài tuyển dụng sẽ ngưng nhận thêm hồ sơ mới)')) {
-      return;
-    }
+  // Open confirmation modal for Close action
+  const promptCloseJob = (job: Job) => {
+    setConfirmModal({
+      isOpen: true,
+      jobId: job.id,
+      action: 'close',
+      title: 'Đóng tin tuyển dụng',
+      message: `Bạn có chắc chắn muốn đóng tin "${job.title}"? Bài tuyển dụng sẽ ngưng nhận thêm hồ sơ từ ứng viên.`,
+    });
+  };
 
+  // Open confirmation modal for Reopen action
+  const promptReopenJob = (job: Job) => {
+    setConfirmModal({
+      isOpen: true,
+      jobId: job.id,
+      action: 'reopen',
+      title: 'Mở lại tin tuyển dụng',
+      message: `Bạn có chắc chắn muốn mở lại tin "${job.title}"? Bài đăng sẽ được chuyển tới Quản trị viên để phê duyệt lại.`,
+    });
+  };
+
+  // Execute confirmed action
+  const handleConfirmAction = async () => {
+    if (!confirmModal.jobId || !confirmModal.action) return;
+
+    setActionLoading(true);
     try {
-      await axiosClient.delete(`/v1/employer/jobs/${id}`);
-      toast.success('Đã đóng tin tuyển dụng thành công');
-      setJobs(jobs.map((j) => (j.id === id ? { ...j, status: 'CLOSED' } : j)));
+      if (confirmModal.action === 'close') {
+        await axiosClient.delete(`/v1/employer/jobs/${confirmModal.jobId}`);
+        toast.success('Đã đóng tin tuyển dụng thành công');
+        setJobs(jobs.map((j) => (j.id === confirmModal.jobId ? { ...j, status: 'CLOSED' } : j)));
+      } else if (confirmModal.action === 'reopen') {
+        const response = await axiosClient.put(`/v1/employer/jobs/${confirmModal.jobId}/reopen`);
+        toast.success('Mở lại tin tuyển dụng thành công! Tin đang chờ quản trị viên duyệt lại.');
+        const updatedJob = response.data.data;
+        setJobs(jobs.map((j) => (j.id === confirmModal.jobId ? updatedJob : j)));
+      }
     } catch (error: any) {
       console.error(error);
-      toast.error('Lỗi khi đóng tin tuyển dụng');
+      toast.error('Có lỗi xảy ra khi thực hiện thao tác');
+    } finally {
+      setActionLoading(false);
+      setConfirmModal((prev) => ({ ...prev, isOpen: false }));
     }
   };
 
@@ -153,7 +203,7 @@ const JobManagement: React.FC = () => {
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Quản lý Tin Tuyển Dụng</h1>
-          <p className="text-xs text-slate-600 font-medium">Tạo, cập nhật và quản lý trạng thái các tin đăng tuyển dụng của công ty.</p>
+          <p className="text-xs text-slate-600 font-medium">Tạo, cập nhật, đóng và mở lại các tin đăng tuyển dụng của công ty.</p>
         </div>
         <Button
           onClick={openCreateModal}
@@ -204,14 +254,19 @@ const JobManagement: React.FC = () => {
                 <span className="text-[10px] text-slate-400 font-mono">Job ID: #{job.id}</span>
                 <div className="flex space-x-2">
                   {job.status === 'CLOSED' ? (
-                    <span className="text-xs text-slate-400 italic font-semibold px-2 py-1 bg-slate-100 rounded-lg">
-                      Đã đóng tin
-                    </span>
+                    <Button
+                      size="sm"
+                      variant="primary"
+                      onClick={() => promptReopenJob(job)}
+                      leftIcon={<RotateCcw className="w-3.5 h-3.5" />}
+                    >
+                      Mở lại tin
+                    </Button>
                   ) : (
                     <Button
                       size="sm"
                       variant="danger"
-                      onClick={() => handleCloseJob(job.id)}
+                      onClick={() => promptCloseJob(job)}
                       leftIcon={<Archive className="w-3.5 h-3.5" />}
                     >
                       Đóng tin tuyển dụng
@@ -311,6 +366,20 @@ const JobManagement: React.FC = () => {
           </div>
         </div>
       )}
+
+      {/* Modern Enterprise Confirmation Modal */}
+      <ConfirmModal
+        isOpen={confirmModal.isOpen}
+        onClose={() => setConfirmModal((prev) => ({ ...prev, isOpen: false }))}
+        onConfirm={handleConfirmAction}
+        title={confirmModal.title}
+        message={confirmModal.message}
+        confirmLabel={confirmModal.action === 'close' ? 'Đóng tin' : 'Mở lại tin'}
+        cancelLabel="Hủy bỏ"
+        variant={confirmModal.action === 'close' ? 'danger' : 'primary'}
+        iconType={confirmModal.action === 'close' ? 'archive' : 'reopen'}
+        isLoading={actionLoading}
+      />
     </div>
   );
 };

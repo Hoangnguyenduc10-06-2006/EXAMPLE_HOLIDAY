@@ -20,15 +20,18 @@ public class FileServiceImpl implements FileService {
     public UploadCVResponse uploadCV(MultipartFile file) {
 
         try {
-            Map uploadResult = cloudinary.uploader().upload(file.getBytes(), Map.of("resource_type", "auto"));
+            Map uploadParams = Map.of("resource_type", "auto");
+            Map uploadResult = cloudinary.uploader().upload(file.getBytes(), uploadParams);
+
+            String secureUrl = uploadResult.get("secure_url").toString();
 
             return UploadCVResponse.builder()
                     .fileName(file.getOriginalFilename())
-                    .cvUrl(uploadResult.get("secure_url").toString())
+                    .cvUrl(secureUrl)
                     .build();
 
         } catch (Exception e) {
-            throw new failUploadCV("Upload CV thất bại" + e.getMessage());
+            throw new failUploadCV("Upload CV thất bại: " + e.getMessage());
         }
     }
 }
